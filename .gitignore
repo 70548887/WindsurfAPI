@@ -21,3 +21,4 @@ codeium_ext/
 bugsy/
 windsurf-grpc/
 *.db
+stats.json
