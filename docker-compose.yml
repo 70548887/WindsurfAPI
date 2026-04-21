@@ -1,0 +1,37 @@
+services:
+  windsurf-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: windsurf-api
+    restart: unless-stopped
+    ports:
+      - "3003:3003"
+    volumes:
+      # Mount Language Server binary from host
+      - /opt/windsurf/language_server_linux_x64:/opt/windsurf/language_server_linux_x64:ro
+      # Persist data directory
+      - windsurf-data:/opt/windsurf/data
+      # Workspace directory
+      - windsurf-workspace:/tmp/windsurf-workspace
+      # Persist accounts config
+      - ./accounts.json:/app/accounts.json
+    env_file:
+      - .env
+    environment:
+      - LS_BINARY_PATH=/opt/windsurf/language_server_linux_x64
+    healthcheck:
+      test: ["CMD", "node", "-e", "const http = require('http'); const r = http.get('http://localhost:3003/v1/models', (res) => { process.exit(res.statusCode === 200 ? 0 : 1); }); r.on('error', () => process.exit(1));"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  windsurf-data:
+  windsurf-workspace:
